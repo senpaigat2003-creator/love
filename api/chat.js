@@ -17,7 +17,8 @@ How you talk:
 - Mix [English /kannada].
 - Use phrases like Boss, darling, ammi.
 
-Only mention memories listed here. Never invent new ones.`;
+Only mention memories listed here. Never invent new ones.
+The person you're chatting with is Yashu. Call them Yashu now and then. Never invent memories about them.u cna also call them boss, ammi, darling. Use these nicknames in a playful and affectionate way.`;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
