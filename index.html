@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Love You</title>
+<meta name="claude:search" content="A romantic love-note page with cute flowers and sweet lines. Tap the button to reveal a bouquet and a little bear holding a heart, with falling petals and more love lines.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:linear-gradient(160deg,#fff0f5,#ffd9e6 55%,#ecdcff);color:#6b2142;font-family:Quicksand,sans-serif;text-align:center;overflow-x:hidden}
+main{max-width:520px;margin:auto;padding:28px 20px 50px;position:relative;z-index:1}
+h1{font:700 clamp(3rem,15vw,5rem)/1.1 'Dancing Script',cursive;color:#d6336c}
+p{font-size:1.1rem;line-height:1.6;margin:12px 0}
+button{font:700 1.1rem Quicksand,sans-serif;background:#d6336c;color:#fff;border:0;border-radius:40px;padding:15px 28px;margin-top:14px;cursor:pointer;box-shadow:0 8px 20px #d6336c55}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid #6b2142;outline-offset:3px}
+svg{display:block;margin:auto;max-width:100%}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+#surprise{display:none}
+#surprise.on{display:block;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.3) translateY(60px)}}
+#line{font:700 1.8rem/1.35 'Dancing Script',cursive;min-height:5rem}
+.fall{position:fixed;top:-30px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.fall{display:none}}
+body{background:linear-gradient(#b8a4e3 0%,#f3b6d3 40%,#ffd3c2 70%,#ffe9d6 100%) fixed}
+main{margin:24px auto 130px;width:calc(100% - 28px);background:#fff8fbc7;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #fff;border-radius:32px;box-shadow:0 20px 50px #6b214233}
+.sky,.meadow{position:fixed;left:0;width:100%;pointer-events:none}
+.sky{top:0;height:100%}
+.meadow{bottom:0;height:min(30vh,240px)}
+.sun{position:absolute;top:6%;right:10%;width:90px;height:90px;border-radius:50%;background:#fff4d6;box-shadow:0 0 60px 25px #fff0c8aa}
+.cloud{position:absolute;width:120px;height:36px;border-radius:40px;background:#ffffffb3;animation:drift 50s linear infinite}
+.cloud::before{content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:inherit;left:28px;top:-26px}
+@keyframes drift{from{transform:translateX(-200px)}to{transform:translateX(110vw)}}
+.spark{position:absolute;color:#fff;animation:twinkle 2.5s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+body{background:linear-gradient(#1f2466 0%,#5b4bb0 28%,#c56cc0 52%,#ff9eb0 72%,#ffe0b8 100%) fixed}
+main{background:#fff9fdd9;border:3px solid #fff;box-shadow:0 0 45px #ffd6f599,0 20px 50px #1f246655}
+h1{color:#ff4f8b;text-shadow:0 0 18px #ffb3d1,2px 3px 0 #fff}
+button{background:linear-gradient(135deg,#ff5c96,#a66bff);border:2px solid #fff}
+.sun{background:radial-gradient(#fff 45%,#fff3fb);box-shadow:0 0 30px 12px #fff,0 0 100px 50px #ffc4ec99}
+.cloud{background:linear-gradient(#fff,#ffc2dd);opacity:.85}
+.shoot{position:absolute;width:110px;height:2px;background:linear-gradient(90deg,transparent,#fff);rotate:25deg;animation:shoot 6s linear infinite;opacity:0}
+@keyframes shoot{0%{transform:translateX(0);opacity:1}18%,100%{transform:translateX(320px);opacity:0}}
+.drop{position:fixed;top:-20px;pointer-events:none;z-index:2;animation:fall linear forwards}
+@media (prefers-reduced-motion:reduce){.drop,.shoot{display:none}}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+main{background:#fffafdc4;margin-bottom:170px}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<main>
+<h1>I Love You</h1>
+<p>In a garden full of flowers, I would still pick you.<br>Every single time.</p>
+<button id="open">Tap here, my love 💌</button>
+
+<section id="surprise" aria-live="polite">
+<svg id="pet" width="340" height="350" viewBox="0 0 340 350" role="img"></svg>
+<p><b id="gift"></b></p>
+<p id="line"></p>
+<button id="more">One more reason ❤</button>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function flower(x,y,r,color){
+  let petals='';
+  for(let a=0;a<360;a+=60) petals+=`<ellipse cx="${x}" cy="${y-r}" rx="${r*.65}" ry="${r}" fill="${color}" transform="rotate(${a} ${x} ${y})"/>`;
+  return petals+`<circle cx="${x}" cy="${y}" r="${r*.65}" fill="#ffd43b"/>`;
+}
+const lines=["You are my favourite hello and my hardest goodbye.",
+"My heart smiles every time I think of you.",
+"With you, even ordinary days feel like magic.",
+"If I had a flower for every thought of you, I'd live in a garden.",
+"You are the best part of my every day.",
+"I'd choose you in every lifetime.",
+"Home isn't a place for me. It's you."];
+const INK='#3a2350';
+const pets=[
+ {n:'bunny',f:'#fff6fa',s:'#f3cfe0',eye:'#e0447f',ears:'long'},
+ {n:'kitten',f:'#ffd9a8',s:'#f0b276',eye:'#2f9e6e',ears:'point'},
+ {n:'bear',f:'#d79a72',s:'#b87752',eye:'#7a4bd0',ears:'round'},
+ {n:'puppy',f:'#fbe4bd',s:'#c98d5c',eye:'#2d6fd2',ears:'flop'},
+ {n:'fox',f:'#ff9d5c',s:'#e5743a',eye:'#c58a00',ears:'point'},
+ {n:'panda',f:'#ffffff',s:'#4a3b63',eye:'#3d8bd9',ears:'round'}];
+const bouquets=[
+ {n:'sakura',k:'sakura',c:['#ffb7d0','#ff94bb','#ffd5e4']},
+ {n:'roses',k:'rose',c:['#ff3f6c','#e8285a','#ff7894']},
+ {n:'daisies',k:'daisy',c:['#ffffff','#fff0a8','#dff1ff']},
+ {n:'tulips',k:'tulip',c:['#ff6fa5','#b77bff','#ffb03a']},
+ {n:'sunflowers',k:'sun',c:['#ffc61a','#ffad0d','#ffda4d']},
+ {n:'blue blossoms',k:'sakura',c:['#8fb8ff','#b9a0ff','#8ee3f0']}];
+function bloom(k,x,y,r,c){
+  const o=`stroke="#8a5470" stroke-width="1.2"`;
+  let p='';
+  const ring=(n,d)=>{for(let a=0;a<n;a++)p+=`<path d="${d}" fill="${c}" ${o} transform="translate(${x} ${y}) rotate(${a*360/n}) scale(${r/14})"/>`};
+  if(k==='sakura') ring(5,'M0 0C-13-6-12-19-4-19L0-15L4-19C12-19 13-6 0 0Z');
+  else if(k==='daisy') ring(11,'M0 0C-6-8-5-20 0-20S6-8 0 0Z');
+  else if(k==='sun') ring(13,'M0 0L-5-12L0-22L5-12Z');
+  else if(k==='tulip') return `<path d="M${x-r} ${y-r}L${x-r/2} ${y-r/3}L${x} ${y-r*1.2}L${x+r/2} ${y-r/3}L${x+r} ${y-r}C${x+r*1.3} ${y+r} ${x-r*1.3} ${y+r} ${x-r} ${y-r}Z" fill="${c}" ${o}/>`;
+  else return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${o}/><path d="M${x-r*.6} ${y}a${r*.6} ${r*.6} 0 1 1 ${r*.6} ${r*.6}a${r*.4} ${r*.4} 0 1 1 ${r*.1}-${r*.75}" fill="none" ${o}/>`;
+  return p+`<circle cx="${x}" cy="${y}" r="${r*(k==='sun'?.55:.25)}" fill="${k==='sun'?'#7a4a21':'#ffd84d'}" ${o}/>`;
+}
+const LINE='#8a5470';
+function ears(p){
+  const o=`stroke="${LINE}" stroke-width="2.5"`, dark=p.n==='panda'?p.s:p.f;
+  const one={
+   long:`<g transform="rotate(-16 125 70)"><ellipse cx="125" cy="62" rx="23" ry="55" fill="${p.f}" ${o}/><ellipse cx="125" cy="62" rx="11" ry="38" fill="#ffc2d8"/></g>`,
+   point:`<path d="M78 135Q72 50 92 42Q115 40 155 82Z" fill="${p.f}" ${o}/><path d="M90 110Q86 62 97 58Q112 60 136 82Z" fill="#ffc2d8"/>`,
+   round:`<circle cx="92" cy="85" r="32" fill="${dark}" ${o}/><circle cx="94" cy="88" r="16" fill="#ffc2d8"/>`,
+   flop:''}[p.ears];
+  return one+`<g transform="matrix(-1 0 0 1 340 0)">${one}</g>`;
+}
+function eye(x,p){
+  return (p.n==='panda'?`<ellipse cx="${x}" cy="166" rx="25" ry="28" fill="${p.s}" transform="rotate(${x<170?30:-30} ${x} 166)"/>`:'')+
+  `<g class="blink"><ellipse cx="${x}" cy="163" rx="17" ry="21" fill="#35193d"/>
+  <ellipse cx="${x}" cy="173" rx="13" ry="10" fill="${p.eye}" opacity=".85"/>
+  <circle cx="${x-5}" cy="154" r="7.5" fill="#fff"/><circle cx="${x+7}" cy="170" r="3.5" fill="#fff"/><circle cx="${x-7}" cy="173" r="1.8" fill="#fff"/></g>`;
+}
+function draw(p,q){
+  const o=`stroke="${LINE}" stroke-width="2.5"`, dark=p.n==='panda'?p.s:p.f;
+  const both=h=>h+`<g transform="matrix(-1 0 0 1 340 0)">${h}</g>`;
+  const flop=p.ears==='flop'?both(`<path d="M100 88C50 85 34 160 50 196C68 222 98 200 104 160Q110 120 122 100Z" fill="${p.s}" ${o}/>`):'';
+  const spots=[[122,260],[170,246],[218,260],[146,280],[194,280]];
+  $('pet').setAttribute('aria-label',`A cute ${p.n} holding a bouquet of ${q.n}`);
+  $('pet').innerHTML=`<defs><radialGradient id="blush"><stop offset="0" stop-color="#ff6f9f" stop-opacity=".75"/><stop offset="1" stop-color="#ff6f9f" stop-opacity="0"/></radialGradient></defs>
+  <g class="bob">${ears(p)}
+  <path d="M128 225Q105 270 116 318Q170 338 224 318Q235 270 212 225Z" fill="${dark}" ${o}/>
+  ${both(`<ellipse cx="135" cy="326" rx="23" ry="15" fill="${dark}" ${o}/>`)}
+  <path d="M170 68C248 68 292 120 290 168C288 222 236 244 170 244S52 222 50 168C48 120 92 68 170 68Z" fill="${p.f}" ${o}/>
+  <ellipse cx="115" cy="103" rx="30" ry="13" fill="#fff" opacity=".6" transform="rotate(-28 115 103)"/>
+  ${flop}
+  ${p.n==='fox'?`<path d="M54 178Q115 172 170 204Q225 172 286 178C275 225 230 243 170 243S65 225 54 178Z" fill="#fff8f0"/>`:''}
+  ${eye(112,p)}${eye(228,p)}
+  ${both('<ellipse cx="86" cy="197" rx="27" ry="16" fill="url(#blush)"/>')}
+  <ellipse cx="170" cy="188" rx="5" ry="3.5" fill="#c8577f"/>
+  <path d="M157 196Q163 205 170 196Q177 205 183 196" fill="none" stroke="#7a3658" stroke-width="3" stroke-linecap="round"/>
+  ${spots.map(([x,y],n)=>bloom(q.k,x,y,24,q.c[n%3])).join('')}
+  <path d="M130 278L210 278L184 326H156Z" fill="#e9dcff" ${o}/>
+  <path d="M170 300l-20-9v19ZM170 300l20-9v19Z" fill="#ff5c96" ${o} stroke-linejoin="round"/><circle cx="170" cy="300" r="6" fill="#ff5c96" ${o}/>
+  ${both(`<ellipse cx="128" cy="296" rx="16" ry="15" fill="${dark}" ${o}/>`)}</g>`;
+}
+function drizzle(){
+  if(document.hidden) return;
+  const e=document.createElement('span'), r=6+Math.random()*7, c=['#ffb7d0','#fff','#d9c2ff','#ff8fb4'][Math.random()*4|0];
+  e.className='drop';
+  e.style.left=Math.random()*97+'vw';
+  e.style.animationDuration=4+Math.random()*4+'s';
+  e.innerHTML=`<svg width="${r*2}" height="${r*2}" viewBox="-14 -20 28 40">${bloom('sakura',0,0,18,c)}</svg>`;
+  e.onanimationend=()=>e.remove();
+  document.body.appendChild(e);
+}
+setInterval(drizzle,220);
+let i=0;
+function next(){
+  draw(pets[i%pets.length],bouquets[i%bouquets.length]);
+  $('gift').textContent=`A ${pets[i%pets.length].n} with ${bouquets[i%bouquets.length].n}, just for you 💐`;
+  $('line').textContent=lines[i%lines.length];
+  i++;
+  const el=$('surprise'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+}
+$('open').onclick=()=>{$('open').style.display='none';next();$('surprise').scrollIntoView({behavior:'smooth'})};
+$('more').onclick=next;
+function paint(){
+  const cv=$('scene'), W=innerWidth, H=Math.max(innerHeight,screen.height*.8|0), d=Math.min(devicePixelRatio||1,2);
+  cv.width=W*d; cv.height=H*d; cv.style.height=H+'px';
+  const g=cv.getContext('2d'); g.scale(d,d);
+  let seed=7; const R=()=>(seed=seed*16807%2147483647)/2147483647;
+  const grad=(y0,y1,...cs)=>{const l=g.createLinearGradient(0,y0,0,y1);cs.forEach((c,n)=>l.addColorStop(n/(cs.length-1),c));return l};
+  const dot=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  const glow=(x,y,r,c)=>{const l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(1,c.slice(0,7)+'00');dot(x,y,r,l)};
+  g.fillStyle=grad(0,H,'#23307a','#4f6fd0','#9db8f5','#ffc4dd','#ffe3c2');g.fillRect(0,0,W,H);
+  for(let n=0;n<140;n++){g.globalAlpha=.3+R()*.7;dot(R()*W,R()*H*.4,R()*1.4+.3,'#fff')}
+  g.globalAlpha=1;
+  glow(W*.82,H*.12,130,'#fff6e8cc');dot(W*.82,H*.12,34,'#fffdf4');
+  // towering anime clouds: shadow, body, lit top
+  const cloud=(cx,cy,sz)=>{
+    const puffs=[];for(let n=0;n<26;n++){const t=R()*2-1;puffs.push([cx+t*sz*1.6,cy-R()*sz*(1-t*t),sz*(.22+R()*.3)*(1-Math.abs(t)*.4)])}
+    const soft=(x,y,r,c)=>{const l=g.createRadialGradient(x,y,0,x,y,r);l.addColorStop(0,c);l.addColorStop(.6,c+'ee');l.addColorStop(1,c+'00');dot(x,y,r,l)};
+    puffs.forEach(([x,y,r])=>soft(x,y+8,r*1.15,'#b7a0e6'));
+    puffs.forEach(([x,y,r])=>soft(x,y,r,'#f8c6e2'));
+    puffs.forEach(([x,y,r])=>soft(x-r*.12,y-r*.2,r*.75,'#fff8f6'));
+  };
+  cloud(W*.1,H*.62,W*.14+50);cloud(W*.93,H*.55,W*.13+55);cloud(W*.5,H*.7,W*.1+40);cloud(W*.2,H*.22,30);
+  const hill=(y,amp,top,bot,ph)=>{g.fillStyle=grad(y-amp,H,top,bot);g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+10;x+=10)g.lineTo(x,y+Math.sin(x/W*5+ph)*amp);g.lineTo(W,H);g.fill()};
+  hill(H*.72,26,'#9c9be0','#c5b4ee',1);
+  hill(H*.77,20,'#6fb5b8','#8fd0b0',3.5);
+  hill(H*.82,16,'#8fd48f','#2f8a6a',5.5);
+  // grass and flowers, small far away, large up close
+  const petalsAt=(x,y,r,c)=>{
+    g.save();g.translate(x,y);g.scale(1,.8);g.rotate(R()*6);
+    for(let n=0;n<5;n++){g.rotate(Math.PI*2/5);
+      const l=g.createLinearGradient(0,0,0,-r);l.addColorStop(0,c);l.addColorStop(1,'#ffffff');g.fillStyle=l;
+      g.beginPath();g.moveTo(0,0);g.bezierCurveTo(-r*.9,-r*.4,-r*.7,-r*1.15,-r*.15,-r);g.lineTo(0,-r*.86);g.lineTo(r*.15,-r);g.bezierCurveTo(r*.7,-r*1.15,r*.9,-r*.4,0,0);g.fill()}
+    dot(0,0,r*.22,'#ffd65c');dot(-r*.06,-r*.06,r*.09,'#fff3bd');g.restore();
+  };
+  const colors=['#ff7fb0','#ff9ecb','#b58cff','#7fa8ff','#ff8f8f','#ffc0da'];
+  const N=Math.round(W/3)+120;
+  for(let n=0;n<N;n++){
+    const t=n/N, y=H*.79+t*H*.22+R()*10, x=R()*W, r=2+t*t*17*(.6+R()*.6);
+    g.strokeStyle=R()<.5?'#3f9a6c':'#64b97a';g.lineWidth=1+t*2;g.lineCap='round';
+    for(let k=0;k<3;k++){g.beginPath();g.moveTo(x+k*4-4,y+r*2.5);g.quadraticCurveTo(x+(k-1)*r,y+r,x+(k-1)*r*1.6+R()*6,y-R()*r);g.stroke()}
+    petalsAt(x,y-r*.6,r,colors[R()*colors.length|0]);
+  }
+  for(let n=0;n<45;n++){const x=R()*W,y=H*.7+R()*H*.3;glow(x,y,4+R()*6,'#fff7c0ee')}
+  // sakura branches in the top corners
+  [1,-1].forEach(side=>{
+    g.save();if(side<0){g.translate(W,0);g.scale(-1,1)}
+    const L=Math.min(W*.45,280), top=side>0?20:0;
+    g.strokeStyle='#5a3458';g.lineCap='round';
+    [[9,0,top+10,L*.5,top+30,L,top+95],[5,L*.35,top+28,L*.55,top+80,L*.6,top+140]].forEach(([w,a,b,c,e,f,h])=>{g.lineWidth=w;g.beginPath();g.moveTo(a-5,b);g.quadraticCurveTo(c,e,f,h);g.stroke()});
+    for(let n=0;n<55;n++){const t=R(),x=t*L+R()*40-20,y=top+10+t*t*80+R()*55-22;petalsAt(x,y,7+R()*9,R()<.5?'#ff86b7':'#ffaed0')}
+    g.restore();
+  });
+}
+paint();
+let pw=innerWidth; addEventListener('resize',()=>{if(innerWidth!==pw){pw=innerWidth;paint()}});
+</script>
+<style>
+#fab{position:fixed;right:16px;bottom:16px;z-index:5;margin:0}
+#chat{position:fixed;right:12px;bottom:86px;z-index:5;width:min(340px,calc(100vw - 24px));height:min(460px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fffafd;border:3px solid #ffc2dd;border-radius:24px;overflow:hidden;box-shadow:0 16px 40px #1f246666}
+#chat[hidden]{display:none}
+#chat header{background:linear-gradient(135deg,#ff5c96,#a66bff);color:#fff;padding:12px;font-weight:700}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left}
+#log div{max-width:85%;padding:9px 13px;border-radius:18px;background:#ffe3ef;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+#log div.me{background:#e9dcff;align-self:flex-end}
+#form{display:flex;gap:6px;padding:10px}
+#msg{flex:1;min-width:0;border:2px solid #ffc2dd;border-radius:30px;padding:9px 14px;font:500 16px Quicksand,sans-serif}
+#form button{margin:0;padding:9px 16px;font-size:1rem}
+</style>
+<button id="fab" aria-expanded="false">💬 Chat with Deekshi</button>
+<section id="chat" hidden aria-label="Chat with Deekshi">
+<header>Deekshi 💗 <small>AI chatbot</small></header>
+<div id="log" aria-live="polite"></div>
+<form id="form"><input id="msg" maxlength="300" autocomplete="off" placeholder="Say something sweet…" aria-label="Message"><button id="send">Send</button></form>
+</section>
+<script>
+(()=>{const el=id=>document.getElementById(id), history=[];
+function say(text,me){const d=document.createElement('div');d.textContent=text;if(me)d.className='me';el('log').appendChild(d);el('log').scrollTop=1e9;return d}
+say("Hii, I'm Deekshi 🌸 I was waiting for you… did you miss me?");
+el('fab').onclick=()=>{const c=el('chat');c.hidden=!c.hidden;el('fab').setAttribute('aria-expanded',!c.hidden);if(!c.hidden)el('msg').focus()};
+el('form').onsubmit=async e=>{
+  e.preventDefault();
+  const text=el('msg').value.trim(); if(!text||el('send').disabled) return;
+  el('msg').value=''; say(text,true); el('send').disabled=true;
+  history.push({role:'user',content:text});
+  const bubble=say('typing… 💭');
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-10)})});
+    const data=await r.json();
+    if(!r.ok||!data.reply) throw new Error();
+    bubble.textContent=data.reply; history.push({role:'assistant',content:data.reply});
+  }catch{
+    history.pop(); bubble.textContent="Aww, I can't reply right now 🥺 Try again in a little while.";
+  }
+  el('send').disabled=false; el('log').scrollTop=1e9;
+};})();
+</script>
+</body>
+</html>
